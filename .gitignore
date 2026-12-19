@@ -1,0 +1,16 @@
+.DS_Store
+*.wav
+*.zip
+.env
+.env.*
+__pycache__/
+# raw audio and generated outputs
+features/raw/
+code/kfold_split/
+code/spectrum_test/
+code/twin_profiles/
+code/blind_test_out/
+code/plots/
+code/*.csv
+code/*.md
+code/bt/
