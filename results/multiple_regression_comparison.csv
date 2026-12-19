@@ -1,0 +1,12 @@
+,LOO_error,split_median,split_q25,split_q75,split_worst
+guess the average,16.9,17.2,13.5,20.9,32.4
+1 input: higher pitch,9.8,10.0,7.9,12.0,18.8
+2 inputs: both pitches,10.0,10.5,7.9,12.6,22.9
+3 inputs: both pitches + ring loudness gap,10.3,10.9,8.3,12.9,22.7
+4 inputs: both pitches + both fade rates,10.0,10.6,8.3,12.9,23.0
+all 11 per-cylinder averages (least squares),12.5,12.1,9.7,14.8,32.9
+2 inputs picked in-fold (correlation),10.0,10.6,7.9,12.7,22.9
+3 inputs picked in-fold (correlation),10.8,10.9,8.5,13.5,29.0
+"2 inputs picked in-fold (step-wise, from averages)",11.3,11.8,9.3,13.6,26.8
+"3 inputs picked in-fold (step-wise, from averages)",11.8,11.9,9.0,14.0,23.7
+"all ~50 descriptors, ridge (shrunk)",13.0,12.9,10.6,17.2,31.8
