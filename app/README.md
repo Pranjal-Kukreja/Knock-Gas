@@ -1,0 +1,24 @@
+# Knock Check (phone web app)
+
+Static site, no build step. Open it on the phone over **https** (the microphone needs it).
+
+## Deploy on Vercel
+1. Put this folder in a GitHub repo (or run `npx vercel` inside it).
+2. In Vercel: New Project → import the repo → Framework preset **Other**, no build command, output directory = this folder.
+3. Open the https URL on the iQOO in Chrome and allow the microphone. "Add to Home screen" makes it open like an app.
+
+## Try it without a cylinder
+Add `?demo=1` to the URL: the app makes up knocks and runs them through the real analysis. Results are marked as demo data.
+`?demo=1&fill=0.3` sets how full the made-up cylinder is (0 to 1) for checks after the baseline. Demo knocks ring where the ring model expects them for that fill level.
+
+## Files
+- `index.html`, `styles.css`: page and Cream instrument (E) design.
+- `app.js`: screens, routing (phone back gesture works), saved data (localStorage on the phone).
+- `mic.js`: microphone, knock detection, verdicts (same thresholds as the Knock Recorder), demo mode.
+- `dsp.js`: FFT and knock analysis, copied from the Knock Recorder.
+- `ring.js`: the ring model. Finds the cylinder's two main rings from the good knocks of a check and turns the higher ring's pitch into a gas level (`level % = 259.9 - 0.2049 x pitch in Hz`, fitted on 14.2 kg cylinders 12-80 % full; typical miss about 10 points, 1.4 kg). A port of the Python analysis in the Knock Gas repo; on every cylinder in our dataset it gives the same pitch to within 0.13 Hz. The coefficients are in `RING.MODEL`.
+- `estimate.js`: level estimate and forecast. The level comes from the ring model for 14.2 kg cylinders. If it cannot run (fewer than 9 clean knocks, rings not found, other cylinder size) it falls back to the older baseline-plus-usage estimate, whose constants (pitch span 5%, 0.47 kg/day, rebook 4 days early) are provisional and not validated.
+- `sw.js`: offline cache. Bump `VERSION` after changing files.
+- `vercel.json`: allows the microphone and turns off stale caching.
+
+Data stays on the phone. Clearing site data deletes the cylinders.

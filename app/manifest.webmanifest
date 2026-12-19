@@ -1,0 +1,12 @@
+{
+  "name": "Knock Check",
+  "short_name": "Knock Check",
+  "description": "Knock your LPG cylinder, get a rough gas level and a rebook date.",
+  "start_url": "./#/",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F6F3EC",
+  "theme_color": "#F6F3EC",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

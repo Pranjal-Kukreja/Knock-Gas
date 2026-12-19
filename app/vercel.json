@@ -1,0 +1,8 @@
+{
+  "headers": [
+    { "source": "/(.*)", "headers": [
+      { "key": "Permissions-Policy", "value": "microphone=(self)" },
+      { "key": "Cache-Control", "value": "no-cache" }
+    ] }
+  ]
+}
