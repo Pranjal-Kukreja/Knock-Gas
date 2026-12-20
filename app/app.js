@@ -5,7 +5,7 @@
 (function () {
   const $app = document.getElementById('app');
   const SPOT_ORDER = [5, 4, 3, 2, 1];   // base to top
-  const PER_SPOT = 3;                    // good knocks needed per spot
+  const PER_SPOT = 1;                    // good knocks needed per spot
   const MAX_TRIES = 8;                   // after this many knocks at one spot, offer to move on
   const DEMO = new URLSearchParams(location.search).has('demo');
 

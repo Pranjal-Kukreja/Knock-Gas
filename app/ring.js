@@ -24,7 +24,7 @@ const RING = {
   MODE_MIN_DB: 10, MODE_PRESENT_DB: 12, MODE_PRESENT_SHARE: 0.8,
   MAIN_BAND: [550, 1300], MAX_OTHER: 6,
   LO_WINDOW: [600, 870], LO_TIE_DB: 6, HI_RATIO: [1.20, 1.55], RING_MIN_DB: 20,
-  MIN_KNOCKS: 9,
+  MIN_KNOCKS: 5,
   /* fitted on the dataset: level % = intercept + slope x (higher-ring pitch in Hz) */
   MODEL: { intercept: 259.945, slope: -0.204872, fitMin: 12, fitMax: 80, typicalErrorPts: 10 }
 };
