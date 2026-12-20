@@ -8,7 +8,7 @@ Knock the steel wall with a spoon, record the sound, and look at the pitch of th
 
 ## The app
 
-`app/` is a phone web app (no install, runs in the browser, nothing leaves the phone). It records knocks at five spots, finds the two main rings, and turns their pitch into a gas level with the ensemble described below, plus a run-out forecast and a rebook reminder. See [app/README.md](app/README.md) for how to deploy and try it.
+**Live app: [knock-gas-app.vercel.app](https://knock-gas-app.vercel.app/)** (open it on a phone over https). `app/` is a phone web app (no install, runs in the browser, nothing leaves the phone). It records knocks at five spots, finds the two main rings, and turns their pitch into a gas level with the ensemble described below, plus a run-out forecast and a rebook reminder. See [app/README.md](app/README.md) for how to deploy and try it.
 
 ## Data
 
@@ -39,6 +39,12 @@ We built a small website for recording sessions. It only accepts knocks inside a
 The models were built on cylinders 12 to 80 % full; outside that range the app marks the result as a hint. The held-out set (`results/ensemble_study`) also covers cylinders from 0 to 99 % full.
 
 "Points" means percentage points of a full cylinder. 1 point = 1 % = 0.142 kg of gas. The accuracy numbers come from validation that always keeps all knocks of a cylinder together, either in training or in the held-out set.
+
+## Figures
+
+[figures/README.md](figures/README.md) is a gallery of the plots behind every stage: the signal, the physics check, the ideas we tested and ruled out, the twins, the model comparison and the whole-spectrum models. [JOURNEY.md](JOURNEY.md) tells the story in order.
+
+![model comparison](figures/gallery/04_models/model_comparison_leave_one_out.png)
 
 ## Code and features
 

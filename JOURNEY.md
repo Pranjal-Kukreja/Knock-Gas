@@ -34,6 +34,10 @@ Each stage: the **question**, what we **did**, the **result**, and **where it le
 
 ![pitch vs level](figures/pitch_vs_level.png)
 
+The physics agrees: liquid adds mass to the wall, so the pitch falls as the gas weight rises (higher ring -0.91, about -26 Hz per kg; the empty-cylinder weight does not explain it).
+
+![pitch against gas weight](figures/gallery/01_signal/A_pitch_vs_weight.png)
+
 **Where it led.** The signal is real. Next: check that it is not caused by the metal ends, the knock height or chance.
 
 ---
@@ -44,6 +48,10 @@ Each stage: the **question**, what we **did**, the **result**, and **where it le
 - **Height pattern.** A liquid line could show up as a pattern along the height. The data show no shared pattern, which keeps the focus on the pitch.
 - **Weight or recording time hiding behind the pitch.** The correlation is about zero.
 
+![leftover vs tare](figures/gallery/01_signal/T3_leftover_vs_tare.png)
+
+We also tested ideas that did not hold up (a liquid line along the height, wet-versus-dry frequency bands, a shared profile shape along the height). They are shown with their verdicts in [Ideas that did not work](#ideas-that-did-not-work) below.
+
 ---
 
 ## Stage 3 - twins
@@ -51,6 +59,8 @@ Each stage: the **question**, what we **did**, the **result**, and **where it le
 **Idea.** If two cylinders hold almost the same amount of gas, what do they share? Twin = level within 3 points (a bit more, 6, at the ends).
 
 **Result.** Twin cylinders share the **ring pitches** (their twin ratio is about 0.5, where 1.0 would mean no better than random pairs). This confirmed the pitch as the main feature. The shape of the sweep along the height is not shared, so the model is built on the average pitch.
+
+![twin ratio](figures/gallery/03_twins/T2_twin_ratio.png)
 
 ![twin profiles](figures/twin_profiles.png)
 
@@ -84,16 +94,41 @@ Each stage: the **question**, what we **did**, the **result**, and **where it le
 
 **Did.** Curves, forests, boosting, Gaussian processes, per-knock models, about 85 extra features (ring widths, ring splitting, ratios between rings, attack, decay, MFCCs) and models that read the whole spectrum instead of one pitch.
 
-**Result.** So far the simple pitch rule gives the best results. The whole ring pattern shifts down as the cylinder fills, which supports the pitch result. We are continuing to work on a spectrum-based model, and richer models should help as the number of cylinders grows.
+**Result.** The whole ring pattern shifts down as the cylinder fills, which supports the pitch result, and several models reach about the same error as the straight line (see the chart below). We are continuing to work on a spectrum-based model, and richer models should help as the number of cylinders grows.
+
+![model comparison](figures/gallery/04_models/model_comparison_leave_one_out.png)
 
 ![spectra sorted by level](figures/spectra_sorted_by_level.png)
 
 ---
 
+---
+
+## Stage 8 - from a straight line to an ensemble
+
+**Did.** Tried class weights (the three bands below 30 %, 30 to 65 % and above 65 % weighted by how rare they are) and ensembles that average different models. The ensemble the app now uses averages a straight line on the higher-ring pitch, a Gaussian process on both ring pitches and the 3 nearest recorded cylinders. All of it is in `code/ensemble_study.py`; `code/export_ensemble.py` writes the fitted model to `app/ensemble.js`.
+
+**Result.** Leave-one-cylinder-out on the 26 selected cylinders: **9.4 points (1.3 kg)** for the ensemble, against 9.8 (1.4 kg) for the line alone. The app uses the ensemble because it does not rest on a single model's assumptions. Class weights did not lower the error. The held-out cylinders (`results/ensemble_study`, [chart](figures/gallery/04_models/heldout_line_vs_ensemble.png)) reach from 0 to 99 % full and show where the next gains are: the two ends.
+
+---
+
+## Ideas that did not work
+
+Each of these was a real hypothesis, tested on the weighed cylinders and kept in the repo so the search is visible. The full gallery, with a sentence for each figure, is in [figures/README.md](figures/README.md).
+
+| idea | verdict | figure |
+|---|---|---|
+| A liquid line along the height (below the liquid the wall rings shorter and quieter) | no consistent pattern in 24 cylinders | [heatmaps](figures/gallery/02_ideas_that_did_not_work/B_wet_dry_heatmaps.png) |
+| Wet-versus-dry frequency bands | none of 20 bands changes the same way in all cylinders | [bands](figures/gallery/02_ideas_that_did_not_work/C_band_contrast.png) |
+| A shared profile shape along the height | no common shape | [profiles](figures/gallery/02_ideas_that_did_not_work/P1_profiles_common.png) |
+| Predict the level from the whole 5-spot sweep | worse than the average pitch | [sweep](figures/gallery/02_ideas_that_did_not_work/P5_whole_sweep_predictions.png) |
+| Twin cylinders share a whole profile or spectrum | only the two ring pitches are shared | [twins](figures/gallery/03_twins/) |
+| Read the whole spectrum with a curve model | adds little beyond the pitch | [spectrum](figures/gallery/05_whole_spectrum/) |
+
 ## What we learned
 
 1. **The average pitch of the two main rings is the signal.** A fuller cylinder rings lower.
-2. **Richer features and models are the next lever once we have more cylinders.**
+2. **More cylinders at both ends, and a reference recording per cylinder, are the next levers.** Several models reach about the same error on the middle range.
 3. **Judge by held-out cylinders, never by held-out knocks.**
 
 ## Next
