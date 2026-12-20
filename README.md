@@ -10,9 +10,11 @@ Knock the steel wall with a spoon, record the sound, and look at the pitch of th
 
 | | |
 |---|---|
-| Cylinders recorded | 54 (43 + 11) |
+| Cylinders recorded in homes | 56 (P.1 to P.43 and v.1 to v.13) |
+| Selected for the analysis | 26 cylinders (12 to 80 % full), 15 clean knocks each; the first ten (P.1 to P.10) were weighed on an uncalibrated scale, so they are not used for training |
+| Held out | blind-test cylinders (two rounds of 5) and a further set kept sealed for a final test |
 | Setup | a steel spoon, 5 knock spots from bottom to top, several knocks per spot |
-| Label | gas level = (gross weight - tare) / 14.2 x 100, in % of a full cylinder, from a calibrated scale |
+| Label | gas level = (gross weight - tare) / 14.2 x 100, in % of a full cylinder, from a calibrated scale (analysed cylinders) |
 
 ### How the data is collected
 
