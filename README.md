@@ -14,7 +14,7 @@ Knock the steel wall with a spoon, record the sound, and look at the pitch of th
 |---|---|
 | Cylinders recorded in homes | 54 (P.1 to P.43 and 11 of the 13 v-series) |
 | Selected for the analysis | 26 cylinders (12 to 80 % full), 15 clean knocks each; the first ten (P.1 to P.10) were weighed on an uncalibrated scale, so they are not used for training |
-| Held out | blind-test cylinders (two rounds of 5) and a further set kept sealed for a final test |
+| Held out | blind-test cylinders (two rounds of 5) and a further set of cylinders recorded later (`results/ensemble_study`) |
 | Setup | a steel spoon, 5 knock spots from bottom to top, several knocks per spot |
 | Label | gas level = (gross weight - tare) / 14.2 x 100, in % of a full cylinder, from a calibrated scale (analysed cylinders) |
 
@@ -26,11 +26,11 @@ We built a small website for recording sessions. It only accepts knocks inside a
 
 | | result |
 |---|---|
-| Best simple rule | a straight line on the average pitch of the higher ring: `level % = 260 - 0.205 x pitch (Hz)` |
+| Model used in the app | an ensemble: the average of a straight line on the higher-ring pitch (`level % = 260 - 0.205 x pitch (Hz)`), a Gaussian process on both ring pitches and the 3 nearest cylinders (`code/ensemble_study.py`, `code/export_ensemble.py`) |
 | Rank correlation of pitch with level | about -0.87 |
-| Typical miss on held-out cylinders (12 to 80 % full) | about **10 points of a full cylinder (about 1.4 kg of gas)** |
+| Typical miss on held-out cylinders (12 to 80 % full) | about **9 to 10 points of a full cylinder (about 1.4 kg of gas)**; leave-one-cylinder-out 9.4 points for the ensemble, 9.8 for the line |
 | Guessing the average instead | about 17 points |
-| Fresh test on 5 new cylinders | **9.6 points** (guessing: 12.8) |
+| Fresh test on 5 new cylinders | **9.7 points** (guessing: 12.8) |
 
 "Points" means percentage points of a full cylinder. 1 point = 1 % = 0.142 kg of gas. The accuracy numbers come from validation that always keeps all knocks of a cylinder together, either in training or in the held-out set.
 
@@ -46,6 +46,8 @@ Everything is plain Python (numpy, pandas, scipy, scikit-learn, matplotlib): `pi
 |---|---|
 | `code/analysis_kfold.py` | random split by cylinder with k-fold validation, repeated 300 times |
 | `code/analysis_mlr.py` | multiple linear regression with 1 to 4 inputs |
+| `code/ensemble_study.py` | ensembles and class weights, validated by leave-one-cylinder-out and scored on held-out cylinders (results in `results/ensemble_study`) |
+| `code/export_ensemble.py` | fits the ensemble and writes it to `app/ensemble.js` for the app |
 | `code/analysis_models.py` | 20+ models (ridge, elastic net, PLS, SVR, Gaussian process, random forest, gradient boosting, per-knock models, 3-band classifier) |
 | `code/analysis_more.py` | scans every extra feature, with nested leave-one-out models |
 | `code/analysis_twins*.py`, `code/analysis_twin_profiles*.py` | twin analysis (cylinders with the same level) |

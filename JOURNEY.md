@@ -76,7 +76,7 @@ Each stage: the **question**, what we **did**, the **result**, and **where it le
 
 ## Stage 6 - a second blind test
 
-**Result.** **9.6 points** average miss on 5 new cylinders, against 12.8 for guessing. The ranking was right and four of five were within 9 points.
+**Result.** **9.7 points** average miss on 5 new cylinders, against 12.8 for guessing. The ranking was right and four of five were within 9 points.
 
 ---
 
