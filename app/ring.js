@@ -17,7 +17,7 @@
    3. Lower ring: the lowest strong ring within 6 dB of the strongest one between 600 and 870 Hz.
       Higher ring: the strongest ring between 1.20 and 1.55 times the lower ring's pitch.
    4. Pitch of the higher ring in every knock (peak with parabola refinement), averaged over the knocks.
-   5. level % = intercept + slope x pitch. */
+   5. level % = the ensemble of the two ring pitches (RING.predict). */
 const RING = {
   FMIN: 300, FMAX: 3000, WIN_DELAY_S: 0.015, WIN_LEN_S: 0.5,
   MIN_SEP_HZ: 60, BAND_HALF_HZ: 40, PROM_DB: 4,
@@ -25,7 +25,7 @@ const RING = {
   MAIN_BAND: [550, 1300], MAX_OTHER: 6,
   LO_WINDOW: [600, 870], LO_TIE_DB: 6, HI_RATIO: [1.20, 1.55], RING_MIN_DB: 20,
   MIN_KNOCKS: 5,
-  /* fitted on the dataset: level % = intercept + slope x (higher-ring pitch in Hz) */
+  /* the straight-line member of the ensemble (also the fallback if ensemble.js is missing): level % = intercept + slope x (higher-ring pitch in Hz) */
   MODEL: { intercept: 259.945, slope: -0.204872, fitMin: 12, fitMax: 80, typicalErrorPts: 10 }
 };
 
@@ -76,6 +76,23 @@ RING.findPeaks = function (y, distance, prom) {
     if (y[p] - Math.max(lm, rm) >= prom) out.push(p);
   });
   return out;
+};
+
+/* Ensemble: mean of the pitch line, a Gaussian process and the 3 nearest cylinders. Numbers come from ENSEMBLE (ensemble.js). */
+RING.predict = function (hi, lo) {
+  const line = this.MODEL.intercept + this.MODEL.slope * hi;
+  if (typeof ENSEMBLE === 'undefined') return { pct: line, line };
+  const E = ENSEMBLE, g = E.gp, z = [(hi - E.mean[0]) / E.sd[0], (lo - E.mean[1]) / E.sd[1]];
+  const d2 = g.Xs.map(x => (z[0] - x[0]) * (z[0] - x[0]) + (z[1] - x[1]) * (z[1] - x[1]));
+  const near = d2.map((d, i) => [d, i]).sort((a, b) => a[0] - b[0]).slice(0, 3);
+  const knn = near.reduce((s, n) => s + E.cylinders[n[1]][2], 0) / 3;
+  let acc = 0;
+  for (let i = 0; i < g.Xs.length; i++) {
+    const k = g.c1 * (g.s0 * g.s0 + z[0] * g.Xs[i][0] + z[1] * g.Xs[i][1]) + g.c2 * Math.exp(-d2[i] / (2 * g.length * g.length));
+    acc += g.alpha[i] * k;
+  }
+  const gp = g.ymean + g.ystd * acc;
+  return { pct: (line + gp + knn) / 3, line, gp, knn };
 };
 
 RING.parabolic = function (y, i) {
@@ -134,7 +151,7 @@ RING.analyze = function (knocks) {
   const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
   const hiHz = mean(hiAll), loHz = mean(loAll);
   const sd = a => { const mu = mean(a); return Math.sqrt(a.reduce((s, v) => s + (v - mu) * (v - mu), 0) / Math.max(1, a.length - 1)); };
-  const raw = this.MODEL.intercept + this.MODEL.slope * hiHz;
+  const raw = this.predict(hiHz, loHz).pct;
   return { ok: true, hiHz, loHz, hiSd: sd(hiAll), ratio: hiHz / loHz, pct: raw, nKnocks: n, rings: rings.map(r => Math.round(r.hz)),
            inRange: raw >= this.MODEL.fitMin && raw <= this.MODEL.fitMax };
 };

@@ -22,7 +22,7 @@
   function seedSamples() {
     const now = Date.now(), fullKg = EST.FULL_KG;
     return SAMPLES.map((s, i) => {
-      const raw = RING.MODEL.intercept + RING.MODEL.slope * s.hi, frac = clamp(raw / 100, 0, 1), kg = frac * fullKg, band = bandOf(frac);
+      const raw = RING.predict(s.hi, s.lo).pct, frac = clamp(raw / 100, 0, 1), kg = frac * fullKg, band = bandOf(frac);
       const days = Math.max(2, Math.round((fullKg - kg) / 0.45));          // delivered so that the use rate comes out typical (~0.45 kg a day)
       const at = new Date(now - (i + 1) * 3600000).toISOString();
       return { id: 'sample' + (i + 1), name: s.name, fullKg, tare: null, delivered: new Date(now - days * DAY).toISOString(), fullNow: false,

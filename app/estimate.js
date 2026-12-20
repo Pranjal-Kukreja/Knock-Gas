@@ -1,8 +1,9 @@
 /* Level estimate and run-out forecast.
 
    Main estimate = the RING MODEL (ring.js), fitted on the knock dataset: the fuller the cylinder, the lower
-   its two main rings ring. The pitch of the higher ring, averaged over the good knocks of a check, gives
-   the level with a straight line. On cylinders it had never seen it was off by about 10 points of a full
+   its two main rings ring. The pitches of the two rings, averaged over the good knocks of a check, go into an
+   ensemble (a straight line on the higher ring, a Gaussian process and the 3 nearest dataset cylinders, averaged)
+   that gives the level. On cylinders it had never seen it was off by about 9 to 10 points of a full
    cylinder (about 1.4 kg); it was fitted on cylinders 12-80 % full, so outside that range the app says so
    and lowers its confidence.
 
