@@ -1,0 +1,13 @@
+folder,true,true_band,classifier,line_band
+P.39,0.0,below 30,30-65,30-65
+P.40,98.9,above 65,above 65,above 65
+P.41,13.0,below 30,30-65,30-65
+P.42,56.3,30-65,30-65,30-65
+P.43,56.3,30-65,below 30,below 30
+v.4,52.1,30-65,30-65,30-65
+v.7,79.6,above 65,above 65,above 65
+v.9,12.0,below 30,30-65,30-65
+v.10,89.4,above 65,above 65,above 65
+v.11,98.6,above 65,above 65,above 65
+v.12,58.5,30-65,above 65,30-65
+v.13,40.8,30-65,30-65,30-65

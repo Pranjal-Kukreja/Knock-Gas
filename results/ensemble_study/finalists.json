@@ -1,0 +1,6 @@
+[
+ "line_higher_pitch (baseline)",
+ "random_forest_two_pitches",
+ "3_nearest_two_pitches",
+ "average: line + GP + 3-nearest"
+]
