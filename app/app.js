@@ -11,7 +11,36 @@
 
   /* ---------- storage ---------- */
   const KEY = 'knockcheck.v1';
-  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || { cyls: [] }; } catch (e) { return { cyls: [] }; } }
+  /* Three sample cylinders so a first-time visitor sees the app filled in. They are real cylinders from our set of
+     26 weighed cylinders (15 clean knocks each): the pitch of the higher ring is the measured mean for that cylinder, and
+     the level is what the ring model gives for it. "weighed" is the level from the scale, shown so the two can be compared. */
+  const SAMPLES = [
+    { name: 'Kitchen', tag: 'Sample 1', src: 'P.14', weighed: 29.6, hi: 1144.71, lo: 820.20 },   // reads Low
+    { name: 'Office',  tag: 'Sample 2', src: 'P.16', weighed: 62.7, hi: 957.98,  lo: 700.46 },   // reads Half (more than half)
+    { name: 'Spare',   tag: 'Sample 3', src: 'P.17', weighed: 80.3, hi: 891.61,  lo: 687.57 }    // reads Full
+  ];
+  function seedSamples() {
+    const now = Date.now(), fullKg = EST.FULL_KG;
+    return SAMPLES.map((s, i) => {
+      const raw = RING.MODEL.intercept + RING.MODEL.slope * s.hi, frac = clamp(raw / 100, 0, 1), kg = frac * fullKg, band = bandOf(frac);
+      const days = Math.max(2, Math.round((fullKg - kg) / 0.45));          // delivered so that the use rate comes out typical (~0.45 kg a day)
+      const at = new Date(now - (i + 1) * 3600000).toISOString();
+      return { id: 'sample' + (i + 1), name: s.name, fullKg, tare: null, delivered: new Date(now - days * DAY).toISOString(), fullNow: false,
+        baselineHz: null, created: at, sample: true, sampleTag: s.tag, sampleSrc: s.src, sampleWeighed: s.weighed,
+        checks: [{ at, frac, kg, kgLo: Math.max(0, Math.round((frac - 0.15) * fullKg)), kgHi: Math.min(Math.round(fullKg), Math.round((frac + 0.15) * fullKg)),
+          band: band.word, bandKey: band.key, conf: 'Medium', basis: 'ring model', hz: s.hi, ringHz: s.hi, ringLoHz: s.lo, ringPct: raw, cleanSpots: 5, goodKnocks: 15 }] };
+    });
+  }
+  function load() {
+    let d = null;
+    try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+    if (!d || !Array.isArray(d.cyls)) d = { cyls: [] };
+    if (!d.samplesSeeded && d.cyls.length === 0) {     // first visit only: once the samples are removed they do not come back
+      d.cyls = seedSamples(); d.samplesSeeded = true;
+      try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
+    }
+    return d;
+  }
   let db = load();
   function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { toast('Could not save on this phone.'); } }
   const byId = id => db.cyls.find(c => c.id === id);
@@ -124,7 +153,7 @@
           return `<button class="cyl-card ${fc && fc.urgent ? 'urgent' : ''}" data-open="${c.id}">
             ${miniCyl(last ? last.frac : NaN, low)}
             <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
-              <div class="row"><span class="name">${esc(c.name)}</span>${lvl}</div>
+              <div class="row"><span class="name">${esc(c.name)}${c.sample ? ` <span class="tag">${esc(c.sampleTag)}</span>` : ''}</span>${lvl}</div>
               <div class="meta">${fmtKg(c.fullKg)} kg · ${last ? 'checked ' + ago(last.at) : 'added ' + ago(c.created)}</div>
               ${meta2}
             </div></button>`;
@@ -395,7 +424,7 @@
         <div class="stat2"><div><span class="k">Last check</span><span class="v">${esc(last.band)} · ${esc(last.conf)}</span></div></div></div>
       <p class="small muted" style="margin:0">${fc.learned
         ? `You use about ${rate} kg a day, learned from your checks.`
-        : `Using a typical ${rate} kg a day until a few checks teach the app your own rate.`} This is an estimate, not a weighing.${last.demo ? ' Last check used demo data.' : ''}</p>
+        : `Using a typical ${rate} kg a day until a few checks teach the app your own rate.`} This is an estimate, not a weighing.${last.demo ? ' Last check used demo data.' : ''}${cyl.sample ? ` Sample: built from real recordings of cylinder ${esc(cyl.sampleSrc)}, one of our 26 weighed cylinders. The scale said ${fmtKg(cyl.sampleWeighed)}% full. The line was fitted on this cylinder, so a new cylinder will miss by more.` : ''}</p>
       <div class="grow"></div>
       <button class="btn primary" id="remb">Remind me ${startOfDay(fc.rebook) <= startOfDay(now) ? 'today' : WD[new Date(fc.rebook).getDay()]}</button>
       <button class="btn ghost" id="againb">Check again</button>

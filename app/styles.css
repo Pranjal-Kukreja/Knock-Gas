@@ -43,6 +43,7 @@ h1{margin:0;font:700 26px/1.15 var(--sans)}
 .cyl-card{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
 .cyl-card.urgent{border:2px solid var(--ink)}
 .cyl-card .name{font:700 18px var(--sans)}
+.cyl-card .tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:#E7ECF8;color:#2A66B0;font:600 11px var(--mono);letter-spacing:.04em;text-transform:uppercase;vertical-align:2px}
 .cyl-card .lvl{font:700 15px var(--sans)}
 .cyl-card .lvl.low{color:var(--rust)}
 .cyl-card .meta{font:500 12px var(--mono);color:var(--mute);text-transform:uppercase}

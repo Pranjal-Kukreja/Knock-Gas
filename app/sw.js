@@ -1,5 +1,5 @@
 /* Keeps the app working offline after the first visit. Bump VERSION when files change. */
-const VERSION = 'kc-2';
+const VERSION = 'kc-3';
 const FILES = ['./', 'index.html', 'styles.css', 'dsp.js', 'ring.js', 'mic.js', 'estimate.js', 'app.js', 'icon.svg', 'manifest.webmanifest'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k))))); self.clients.claim(); });
