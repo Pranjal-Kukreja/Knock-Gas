@@ -6,6 +6,10 @@ Knock the steel wall with a spoon, record the sound, and look at the pitch of th
 
 ![pitch vs level](figures/pitch_vs_level.png)
 
+## The app
+
+`app/` is a phone web app (no install, runs in the browser, nothing leaves the phone). It records knocks at five spots, finds the two main rings, and turns their pitch into a gas level with the ensemble described below, plus a run-out forecast and a rebook reminder. See [app/README.md](app/README.md) for how to deploy and try it.
+
 ## Data
 
 [Dataset](https://drive.google.com/drive/folders/1GJHMVNCcbBE4vnUExKBIGCWp_3y2A9oS?usp=sharing): the raw recordings, one zip per cylinder.
@@ -31,6 +35,8 @@ We built a small website for recording sessions. It only accepts knocks inside a
 | Typical miss on held-out cylinders (12 to 80 % full) | about **9 to 10 points of a full cylinder (about 1.4 kg of gas)**; leave-one-cylinder-out 9.4 points for the ensemble, 9.8 for the line |
 | Guessing the average instead | about 17 points |
 | Fresh test on 5 new cylinders | **9.7 points** (guessing: 12.8) |
+
+The models were built on cylinders 12 to 80 % full; outside that range the app marks the result as a hint. The held-out set (`results/ensemble_study`) also covers cylinders from 0 to 99 % full.
 
 "Points" means percentage points of a full cylinder. 1 point = 1 % = 0.142 kg of gas. The accuracy numbers come from validation that always keeps all knocks of a cylinder together, either in training or in the held-out set.
 
@@ -61,7 +67,7 @@ Run from the `code/` folder, e.g. `python analysis_mlr.py`. The scripts read `fe
 - **Nearly empty and nearly full cylinders.** A dedicated rule for the two ends, because they behave differently from the middle range.
 - **Below about 30 % and above 65 %.** More cylinders at both ends.
 - **The same cylinder at several fill levels**, to compare a cylinder with its own baseline (the "tuner" idea).
-- **A spectrum-based model** is in progress. So far the simple pitch rule gives the best results.
+- **A spectrum-based model** is in progress.
 - A clean final test: new cylinders recorded after the model is frozen.
 
 ## Read the story
