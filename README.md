@@ -8,7 +8,7 @@ Knock the steel wall with a spoon, record the sound, and look at the pitch of th
 
 ## The app
 
-**Live app: [knock-gas-app.vercel.app](https://knock-gas-app.vercel.app/)** (open it on a phone over https). `app/` is a phone web app (no install, runs in the browser, nothing leaves the phone). It records knocks at five spots, finds the two main rings, and turns their pitch into a gas level with the ensemble described below, plus a run-out forecast and a rebook reminder. See [app/README.md](app/README.md) for how to deploy and try it.
+**Live app: [knock-gas-app.vercel.app](https://knock-gas-app.vercel.app/)** (open it on a phone over https). `app/` is a phone web app (no install, runs in the browser, nothing leaves the phone unless the user ticks the optional share box when adding a cylinder). It records knocks at five spots, finds the two main rings, and turns their pitch into a gas level with the ensemble described below, plus a run-out forecast and a rebook reminder. See [app/README.md](app/README.md) for how to deploy and try it.
 
 ## Data
 

@@ -192,6 +192,10 @@
           <input id="dd" class="input" type="date" value="${todayISO()}" max="${todayISO()}"></div>
         <label class="check"><input id="full" type="checkbox" checked>
           <span>It is full now (seal just opened). Use this first check as its <b>baseline ring</b>. Later checks are compared with it.</span></label>
+        <label class="check"><input id="share" type="checkbox">
+          <span>Would you like to share your knock recordings with Knock Gas? They are saved in a public data folder to help improve the app. Nothing is shared unless you tick this.</span></label>
+        <div class="field" id="shw" hidden><label for="wt">Can you also add the present weight of the cylinder, if possible? (kg, optional)</label>
+          <input id="wt" class="input" inputmode="decimal" placeholder="e.g. 22.5" autocomplete="off"></div>
         <p id="err" class="err" hidden></p>
       </form>
       <div class="grow"></div>
@@ -200,6 +204,8 @@
     const chips = $app.querySelectorAll('.chips button');
     chips.forEach(b => b.onclick = () => { kg = +b.dataset.kg; chips.forEach(x => x.setAttribute('aria-pressed', x === b)); });
     const dd = $app.querySelector('#dd'), full = $app.querySelector('#full');
+    const share = $app.querySelector('#share'), shw = $app.querySelector('#shw');
+    share.onchange = () => { shw.hidden = !share.checked; };
     dd.onchange = () => { full.checked = dd.value && daysBetween(dd.value, todayISO()) <= 2; };
     const submit = e => {
       e && e.preventDefault();
@@ -210,14 +216,43 @@
       if (!name) msg = 'Give the cylinder a name.';
       else if (twS && !(tw > 2 && tw < 40)) msg = 'Tare weight looks wrong. It is the TW number on the collar, in kg.';
       else if (!dd.value || dd.value > todayISO()) msg = 'Pick the delivery date (today or earlier).';
+      const wtS = $app.querySelector('#wt').value.trim().replace(',', '.'), wt = wtS ? parseFloat(wtS) : NaN;
+      if (!msg && share.checked && wtS && !(wt > 2 && wt < 80)) msg = 'The weight looks wrong. Leave it empty, or type the weight on the scale in kg.';
       if (msg) { err.textContent = msg; err.hidden = false; return; }
       const c = { id: Math.random().toString(36).slice(2, 9), name, fullKg: kg, tare: isFinite(tw) ? tw : null,
         delivered: new Date(dd.value + 'T12:00:00').toISOString(), fullNow: full.checked, baselineHz: null, checks: [], created: new Date().toISOString() };
+      if (share.checked) { c.share = true; c.shareId = Math.random().toString(36).slice(2, 10); if (isFinite(wt)) c.shareWeightKg = wt; }
       db.cyls.push(c); save();
       go('#/check/' + c.id, true);     // Add is replaced, so back from Check returns to My cylinders
     };
     $app.querySelector('#addf').onsubmit = submit;
     $app.querySelector('#saveb').onclick = submit;
+  }
+
+  /* ---------- Sharing (opt-in): the good knocks of a check go to the public data folder of the Knock Gas repository ---------- */
+  function wavBase64(x, fs) {
+    const n = x.length, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf), w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, fs, true); v.setUint32(28, fs * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+    for (let i = 0; i < n; i++) { const s = Math.max(-1, Math.min(1, x[i])); v.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true); }
+    const u = new Uint8Array(buf); let bin = ''; for (let i = 0; i < u.length; i += 0x8000) bin += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
+  async function shareKnocks(cyl, goods, res) {
+    if (!cyl.share || !cyl.shareId || res.demo || DEMO) return;
+    const clips = goods.filter(k => k.clip && k.clipFs).map(k => ({ spot: k.spot, fs: k.clipFs, wav: wavBase64(k.clip, k.clipFs) }));
+    if (!clips.length) return;
+    const base = { consent: true, cyl: cyl.shareId, check: cyl.checks.length - 1, at: res.at, sizeKg: cyl.fullKg, tareKg: cyl.tare, weightKg: cyl.shareWeightKg == null ? null : cyl.shareWeightKg,
+      estKg: Math.round(res.kg * 100) / 100, basis: res.basis, app: 'kc-5' };
+    let ok = 0;
+    for (let i = 0; i < clips.length; i += 6) {
+      const part = clips.slice(i, i + 6);
+      try {
+        const r = await fetch('/api/upload', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ part: i / 6, clips: part }, base)) });
+        if (r.ok) ok += part.length; else if (r.status === 503) break;
+      } catch (e) { break; }
+    }
+    toast(ok ? `Shared ${ok} knocks with Knock Gas. Thank you.` : 'Could not share the knocks. They stay on this phone.');
   }
 
   /* ---------- Check (live, then animated result) ---------- */
@@ -347,6 +382,7 @@
         conf: res.conf, basis: res.basis, hz: res.hz, ringHz: res.ringHz, ringLoHz: res.ringLoHz, ringPct: res.ringPct,
         cleanSpots: res.cleanSpots, goodKnocks: res.goodKnocks, demo: res.demo };
       cyl.checks.push(keep); save();
+      shareKnocks(cyl, st.knocks.filter(k => k.verdict === 'good'), res);
       showResult(cyl, res, st);
     }
 

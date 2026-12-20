@@ -22,4 +22,10 @@ Add `?demo=1` to the URL: the app makes up knocks and runs them through the real
 - `sw.js`: offline cache. Bump `VERSION` after changing files.
 - `vercel.json`: allows the microphone and turns off stale caching.
 
-Data stays on the phone. Clearing site data deletes the cylinders.
+Data stays on the phone by default. Clearing site data deletes the cylinders.
+
+## Sharing knocks (optional)
+On the Add cylinder screen there is a box, off by default: "Would you like to share your knock recordings with Knock Gas?". If it is ticked, the good knocks of each check on that cylinder are sent to `api/upload.js`, which saves them in the `data/` folder of this repository (branch `user-data`). Ticking it also shows an optional field for the weight of the cylinder on a scale. Stored per upload: the WAV clips and their spot numbers, the cylinder size, the tare and weight if typed, the app's own estimate and the time of the check. Not stored: the cylinder's name, the user, the place. The repository is public, so shared recordings are public.
+
+Set up (Vercel, Project Settings, Environment Variables): `GITHUB_TOKEN` (a fine-grained token with Contents read and write on this repository only). Optional: `GITHUB_REPO`, `DATA_BRANCH`. Without the token the app keeps everything on the phone.
+- `api/upload.js`: the upload function.

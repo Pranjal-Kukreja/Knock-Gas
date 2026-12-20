@@ -86,6 +86,7 @@ const Mic = {
     const x = new Float32Array(cap.n); let o = 0; for (const b of cap.blocks) { x.set(b, o); o += b.length; }
     const r = analyzeKnock(x, this.fs, { trigLin: Math.pow(10, cap.trigDb / 20), noiseRmsDb: cap.noiseRmsDb }, KNOCK_CFG);
     r.env = envelope(x, r.onset, this.fs);
+    if (r.verdict === 'good') { r.clip = x; r.clipFs = this.fs; }   // raw knock, kept in memory only; sent only if the user ticked 'share' for this cylinder
     if (r.verdict === 'good' && typeof RING !== 'undefined') { try { r.spec = RING.spec(x, this.fs, r.onset); } catch (e) { r.spec = null; } }   // for the ring model; kept in memory only
     const now = performance.now();
     this.lastPeak = r.peakDb; this.lastPeakAt = now; this.coolUntil = now + 400; this.faintAt = now + 1800;
